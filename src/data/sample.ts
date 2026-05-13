@@ -1,0 +1,92 @@
+import type { CustomerProfile, ExchangeRequest } from "../domain";
+import { createEscrowTransaction } from "../lib/escrow";
+import { getDemoRate } from "../lib/rates";
+
+export const customers: CustomerProfile[] = [
+  {
+    id: "cus-ade",
+    fullName: "Ade Williams",
+    country: "NG",
+    kycStatus: "verified",
+    completedTrades: 18,
+    monthlyVolumeUsd: 7_400,
+    deviceTrust: 91,
+    sanctionsHit: false,
+    pepHit: false,
+  },
+  {
+    id: "cus-nora",
+    fullName: "Nora Mensah",
+    country: "GH",
+    kycStatus: "pending",
+    completedTrades: 1,
+    monthlyVolumeUsd: 1_200,
+    deviceTrust: 58,
+    sanctionsHit: false,
+    pepHit: true,
+  },
+  {
+    id: "cus-risk",
+    fullName: "Screened User",
+    country: "GB",
+    kycStatus: "verified",
+    completedTrades: 0,
+    monthlyVolumeUsd: 23_000,
+    deviceTrust: 41,
+    sanctionsHit: true,
+    pepHit: false,
+  },
+];
+
+export const sampleRequests: ExchangeRequest[] = [
+  {
+    id: "txn-1001",
+    sender: customers[0],
+    recipientName: "Chioma Okoro",
+    recipientCountry: "NG",
+    sourceCurrency: "GBP",
+    targetCurrency: "NGN",
+    sourceAmount: 850,
+    exchangeRate: getDemoRate("GBP", "NGN"),
+    feePercent: 0.012,
+    purpose: "Family support",
+    paymentMethod: "bank_transfer",
+    velocity24h: 1,
+    ipCountryMismatch: false,
+    createdAt: new Date("2026-05-13T00:26:00.000Z").toISOString(),
+  },
+  {
+    id: "txn-1002",
+    sender: customers[1],
+    recipientName: "Kofi Mensah",
+    recipientCountry: "GH",
+    sourceCurrency: "USD",
+    targetCurrency: "GHS",
+    sourceAmount: 4_200,
+    exchangeRate: getDemoRate("USD", "GHS"),
+    feePercent: 0.015,
+    purpose: "Supplier invoice",
+    paymentMethod: "card",
+    velocity24h: 5,
+    ipCountryMismatch: true,
+    createdAt: new Date("2026-05-13T00:31:00.000Z").toISOString(),
+  },
+  {
+    id: "txn-1003",
+    sender: customers[2],
+    recipientName: "Blocked Recipient",
+    recipientCountry: "SY",
+    sourceCurrency: "EUR",
+    targetCurrency: "USD",
+    sourceAmount: 12_000,
+    exchangeRate: getDemoRate("EUR", "USD"),
+    feePercent: 0.015,
+    purpose: "Unknown",
+    paymentMethod: "bank_transfer",
+    velocity24h: 8,
+    ipCountryMismatch: true,
+    createdAt: new Date("2026-05-13T00:34:00.000Z").toISOString(),
+  },
+];
+
+export const escrowTransactions = sampleRequests.map(createEscrowTransaction);
