@@ -28,9 +28,22 @@ type QuotePreview = {
   providerName: string;
 };
 
+type DealForm = {
+  customerName: string;
+  customerEmail: string;
+  sourceCurrency: string;
+  destinationCurrency: string;
+  sourceAmount: number;
+  beneficiaryName: string;
+  beneficiaryCountry: string;
+  payoutMethod: string;
+  purpose: string;
+  releaseCondition: string;
+};
+
 const defaultCorridor = SUPPORTED_CORRIDORS[0];
 
-const defaultForm = {
+const defaultForm: DealForm = {
   customerName: "Amina Yusuf",
   customerEmail: "amina@lagosprocure.com",
   sourceCurrency: defaultCorridor.from,
@@ -61,7 +74,7 @@ function toneForStatus(status: string): "neutral" | "success" | "warning" | "dan
 
 export function DashboardShell({ initialData }: { initialData: DashboardPayload }) {
   const router = useRouter();
-  const [form, setForm] = useState(defaultForm);
+  const [form, setForm] = useState<DealForm>(defaultForm);
   const [quotePreview, setQuotePreview] = useState<QuotePreview | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [submitLoading, setSubmitLoading] = useState(false);
@@ -99,12 +112,12 @@ export function DashboardShell({ initialData }: { initialData: DashboardPayload 
         }),
       });
 
-      const payload = (await response.json()) as
-        | QuotePreview
-        | { error?: string };
+      const payload = (await response.json()) as QuotePreview | { error?: string };
 
       if (!response.ok) {
-        throw new Error(payload.error ?? "Unable to generate a quote.");
+        throw new Error(
+          "error" in payload ? payload.error ?? "Unable to generate a quote." : "Unable to generate a quote.",
+        );
       }
 
       setQuotePreview(payload as QuotePreview);

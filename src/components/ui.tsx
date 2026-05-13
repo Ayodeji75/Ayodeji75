@@ -1,5 +1,6 @@
 "use client";
 
+import type { Route } from "next";
 import Link from "next/link";
 import type { PropsWithChildren, ReactNode } from "react";
 
@@ -66,7 +67,7 @@ export function ButtonLink({
   href,
   children,
   variant = "primary",
-}: PropsWithChildren<{ href: string; variant?: "primary" | "secondary" }>) {
+}: PropsWithChildren<{ href: Route; variant?: "primary" | "secondary" }>) {
   return (
     <Link
       href={href}
