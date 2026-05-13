@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum DealStatus {
+  PENDING_REVIEW
+  READY_FOR_ESCROW
+  FUNDED
+  IN_ESCROW
+  RELEASED
+  DISPUTED
+  CANCELLED
+}
+
+enum ReviewStatus {
+  PENDING
+  CLEARED
+  FLAGGED
+}
+
+enum CustomerTier {
+  STARTER
+  VERIFIED
+  BUSINESS
+}
+
+model QuoteRequest {
+  id                  String       @id @default(cuid())
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+  customerName        String
+  customerEmail       String
+  sourceCurrency      String
+  destinationCurrency String
+  sourceAmount        Float
+  destinationAmount   Float
+  fxRate              Float
+  feeAmount           Float
+  expiresAt           DateTime
+  providerReference   String?
+  providerName        String?
+  status              String       @default("ACTIVE")
+  deals               EscrowDeal[]
+}
+
+model EscrowDeal {
+  id                  String         @id @default(cuid())
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  customerName        String
+  customerEmail       String
+  customerTier        CustomerTier   @default(STARTER)
+  sourceCurrency      String
+  destinationCurrency String
+  sourceAmount        Float
+  destinationAmount   Float
+  fxRate              Float
+  feeAmount           Float
+  beneficiaryName     String
+  beneficiaryCountry  String
+  payoutMethod        String
+  purpose             String
+  releaseCondition    String
+  tradeStatus         DealStatus     @default(PENDING_REVIEW)
+  kycStatus           ReviewStatus   @default(PENDING)
+  sanctionsStatus     ReviewStatus   @default(PENDING)
+  riskScore           Int            @default(0)
+  riskReasons         Json
+  providerReference   String?
+  escrowProvider      String?
+  paymentProvider     String?
+  quoteId             String?
+  quote               QuoteRequest?  @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  events              ActivityEvent[]
+}
+
+model ActivityEvent {
+  id          String     @id @default(cuid())
+  createdAt   DateTime   @default(now())
+  actor       String
+  type        String
+  description String
+  metadata    Json?
+  dealId      String
+  deal        EscrowDeal @relation(fields: [dealId], references: [id], onDelete: Cascade)
+}
