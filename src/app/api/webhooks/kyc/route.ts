@@ -13,14 +13,30 @@ const schema = z.object({
 
 export async function POST(request: Request) {
   const payload = schema.parse(await request.json());
+  const orConditions: Array<{ id?: string; email?: string; kycProviderRef?: string }> = [];
+
+  if (payload.userId) {
+    orConditions.push({ id: payload.userId });
+  }
+
+  if (payload.email) {
+    orConditions.push({ email: payload.email.toLowerCase() });
+  }
+
+  if (payload.reference) {
+    orConditions.push({ kycProviderRef: payload.reference });
+  }
+
+  if (orConditions.length === 0) {
+    return NextResponse.json(
+      { error: "Provide a user identifier, email, or reference." },
+      { status: 400 },
+    );
+  }
 
   const user = await prisma.user.findFirst({
     where: {
-      OR: [
-        payload.userId ? { id: payload.userId } : undefined,
-        payload.email ? { email: payload.email.toLowerCase() } : undefined,
-        payload.reference ? { kycProviderRef: payload.reference } : undefined,
-      ].filter(Boolean),
+      OR: orConditions,
     },
   });
 
