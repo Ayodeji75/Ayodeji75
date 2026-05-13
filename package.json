@@ -1,0 +1,41 @@
+{
+  "name": "mymoni",
+  "version": "1.0.0",
+  "description": "MyMoni currency exchange and escrow fraud-risk mitigation MVP.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ayodeji75/Ayodeji75.git"
+  },
+  "keywords": [
+    "currency-exchange",
+    "escrow",
+    "fraud-risk",
+    "fintech"
+  ],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Ayodeji75/Ayodeji75/issues"
+  },
+  "homepage": "https://github.com/Ayodeji75/Ayodeji75#readme",
+  "dependencies": {
+    "lucide-react": "^1.14.0",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.12",
+    "vitest": "^4.1.6"
+  }
+}
