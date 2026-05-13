@@ -1,0 +1,157 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum KycStatus {
+  NOT_STARTED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum EscrowStatus {
+  DRAFT
+  UNDER_REVIEW
+  PENDING_KYC
+  READY_TO_FUND
+  FUNDS_SECURED
+  IN_ESCROW
+  RELEASED
+  DISPUTED
+  CANCELLED
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum NotificationChannel {
+  EMAIL
+  SMS
+  INTERNAL
+}
+
+model User {
+  id               String              @id @default(cuid())
+  email            String              @unique
+  passwordHash     String
+  fullName         String
+  phone            String?
+  country          String
+  role             Role                @default(CUSTOMER)
+  kycStatus        KycStatus           @default(NOT_STARTED)
+  kycProviderRef   String?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  sessions         Session[]
+  quotes           Quote[]
+  transactions     EscrowTransaction[]
+  notifications    NotificationLog[]
+  auditEvents      AuditEvent[]        @relation("UserAuditEvents")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Quote {
+  id                String   @id @default(cuid())
+  userId            String
+  sourceCurrency    String
+  targetCurrency    String
+  sourceAmountMinor Int
+  quotedAmountMinor Int
+  rate              Float
+  feeAmountMinor    Int
+  provider          String
+  expiresAt         DateTime
+  createdAt         DateTime @default(now())
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transaction       EscrowTransaction?
+}
+
+model EscrowTransaction {
+  id                 String       @id @default(cuid())
+  userId             String
+  quoteId            String?      @unique
+  status             EscrowStatus @default(DRAFT)
+  sourceCurrency     String
+  targetCurrency     String
+  sourceAmountMinor  Int
+  quotedAmountMinor  Int
+  feeAmountMinor     Int
+  rate               Float
+  payoutMethod       String
+  fundingMethod      String
+  recipientName      String
+  recipientCountry   String
+  recipientAccount   String
+  purpose            String
+  riskScore          Int          @default(0)
+  riskLevel          RiskLevel    @default(LOW)
+  riskReasons        Json?
+  fraudProvider      String?
+  fraudReference     String?
+  fraudDecision      String?
+  escrowProvider     String?
+  escrowReference    String?
+  disputeReason      String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quote              Quote?       @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  fraudCheck         FraudCheck?
+  auditEvents        AuditEvent[]
+}
+
+model FraudCheck {
+  id             String            @id @default(cuid())
+  transactionId  String            @unique
+  provider       String
+  score          Int
+  level          RiskLevel
+  decision       String
+  signals        Json?
+  createdAt      DateTime          @default(now())
+  transaction    EscrowTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+}
+
+model NotificationLog {
+  id         String              @id @default(cuid())
+  userId     String?
+  channel    NotificationChannel
+  provider   String
+  template   String
+  status     String
+  payload    Json?
+  createdAt  DateTime            @default(now())
+  user       User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model AuditEvent {
+  id             String             @id @default(cuid())
+  actorId        String?
+  transactionId  String?
+  action         String
+  details        Json?
+  createdAt      DateTime           @default(now())
+  actor          User?              @relation("UserAuditEvents", fields: [actorId], references: [id], onDelete: SetNull)
+  transaction    EscrowTransaction? @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+}
